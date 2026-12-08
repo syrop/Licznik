@@ -1,6 +1,9 @@
 package pl.org.seva.licznik.main
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -22,6 +25,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +66,7 @@ fun LicznikTheme(
 @Composable
 fun CounterScreen(
     count: Int,
+    fadeOutCount: Int,
     onIncrement: () -> Unit,
     onReset: () -> Unit,
     modifier: Modifier = Modifier,
@@ -115,16 +121,39 @@ fun CounterScreen(
                     .background(Color.White),
                 contentAlignment = Alignment.Center,
             ) {
-                Crossfade(
-                    targetState = count,
-                    label = "counter_crossfade",
-                ) { targetCount ->
+                val alphaFadeIn = remember { Animatable(0f) }
+                val alphaFadeOut = remember { Animatable(0f) }
+                LaunchedEffect(count) {
+                    alphaFadeIn.snapTo(0f)
+                    alphaFadeIn.animateTo(
+                        targetValue = 1f,
+                        animationSpec = spring(),
+                    )
+                }
+                LaunchedEffect(fadeOutCount) {
+                    alphaFadeOut.snapTo(1f)
+                    alphaFadeOut.animateTo(
+                        targetValue = 0f,
+                        animationSpec = spring(),
+                    )
+                }
+
+                Text(
+                    text = count.toString(),
+                    color = Color.Black,
+                    fontSize = 144.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    modifier = Modifier.graphicsLayer { this.alpha = alphaFadeIn.value },
+                )
+                if (fadeOutCount >= 0) {
                     Text(
-                        text = targetCount.toString(),
+                        text = fadeOutCount.toString(),
                         color = Color.Black,
                         fontSize = 144.sp,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
+                        modifier = Modifier.graphicsLayer { this.alpha = alphaFadeOut.value },
                     )
                 }
             }
@@ -148,6 +177,7 @@ private fun CounterScreenPreview() {
     LicznikTheme {
         CounterScreen(
             count = 0,
+            fadeOutCount = -1,
             onIncrement = {},
             onReset = {},
         )
@@ -160,6 +190,7 @@ private fun CounterScreenDarkPreview() {
     LicznikTheme(darkTheme = true) {
         CounterScreen(
             count = 0,
+            fadeOutCount = -1,
             onIncrement = {},
             onReset = {},
         )

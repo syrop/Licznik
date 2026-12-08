@@ -18,8 +18,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             LicznikTheme {
                 val count by vm.counter.collectAsStateWithLifecycle()
+                val fadeOutCount by vm.fadeOutCounter.collectAsStateWithLifecycle()
                 CounterScreen(
                     count = count,
+                    fadeOutCount = fadeOutCount,
                     onIncrement = vm::increment,
                     onReset = vm::reset,
                 )

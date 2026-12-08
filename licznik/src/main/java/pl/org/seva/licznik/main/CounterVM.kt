@@ -18,7 +18,9 @@ class CounterVM(
     constructor(application: Application) : this(application, application.prefs)
 
     private val _counter = MutableStateFlow(prefs.getInt(STATE, 0))
+    private val _fadeOutCounter = MutableStateFlow(-1)
     val counter: StateFlow<Int> = _counter.asStateFlow()
+    val fadeOutCounter: StateFlow<Int> = _fadeOutCounter.asStateFlow()
 
     fun increment() {
         val next = _counter.value + 1
@@ -29,6 +31,7 @@ class CounterVM(
     }
 
     fun reset() {
+        _fadeOutCounter.value = counter.value
         _counter.value = 0
         prefs.edit {
             putInt(STATE, 0)
