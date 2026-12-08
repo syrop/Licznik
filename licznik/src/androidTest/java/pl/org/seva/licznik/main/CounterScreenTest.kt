@@ -23,6 +23,7 @@ class CounterScreenTest {
             LicznikTheme {
                 CounterScreen(
                     count = 7,
+                    fadeOutCount = -1,
                     onIncrement = {},
                     onReset = {},
                 )
@@ -40,6 +41,7 @@ class CounterScreenTest {
             LicznikTheme {
                 CounterScreen(
                     count = count,
+                    fadeOutCount = -1,
                     onIncrement = { count++ },
                     onReset = { count = 0 },
                 )
@@ -60,6 +62,7 @@ class CounterScreenTest {
             LicznikTheme {
                 CounterScreen(
                     count = count,
+                    fadeOutCount = -1,
                     onIncrement = { count++ },
                     onReset = { count = 0 },
                 )
